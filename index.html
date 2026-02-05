@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSK 1 Lesson 13 - Dilfuza Kāng lǎo shī</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        /* Custom styles for 3D flip card */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        body {
+            background-color: #FDFCF8;
+            color: #5D4037;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Icons (Implemented as SVG components to avoid external dependency complexity) ---
+        const IconWrapper = ({ children, size = 24, className = "" }) => (
+            <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                width={size} 
+                height={size} 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2" 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                className={className}
+            >
+                {children}
+            </svg>
+        );
+
+        const Icons = {
+            Phone: (props) => <IconWrapper {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></IconWrapper>,
+            CheckCircle: (props) => <IconWrapper {...props}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></IconWrapper>,
+            BookOpen: (props) => <IconWrapper {...props}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></IconWrapper>,
+            Bed: (props) => <IconWrapper {...props}><path d="M2 4v16"></path><path d="M2 8h18a2 2 0 0 1 2 2v10"></path><path d="M2 17h20"></path><path d="M6 8v9"></path></IconWrapper>,
+            Tv: (props) => <IconWrapper {...props}><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></IconWrapper>,
+            ChevronRight: (props) => <IconWrapper {...props}><polyline points="9 18 15 12 9 6"></polyline></IconWrapper>,
+            MessageCircle: (props) => <IconWrapper {...props}><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></IconWrapper>,
+            PlayCircle: (props) => <IconWrapper {...props}><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></IconWrapper>,
+            Menu: (props) => <IconWrapper {...props}><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></IconWrapper>,
+            X: (props) => <IconWrapper {...props}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></IconWrapper>,
+            ArrowLeft: (props) => <IconWrapper {...props}><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></IconWrapper>,
+            ArrowRight: (props) => <IconWrapper {...props}><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></IconWrapper>,
+            RotateCcw: (props) => <IconWrapper {...props}><path d="M1 4v6h6"></path><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></IconWrapper>,
+            Globe: (props) => <IconWrapper {...props}><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></IconWrapper>,
+            GraduationCap: (props) => <IconWrapper {...props}><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></IconWrapper>,
+        };
+
+        const HSKLesson = () => {
+            const [activeTab, setActiveTab] = useState('vocab');
+            const [showTranslation, setShowTranslation] = useState(false);
+            const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+            
+            // Flashcard states
+            const [vocabMode, setVocabMode] = useState('list'); // 'list' or 'card'
+            const [currentCard, setCurrentCard] = useState(0);
+            const [isFlipped, setIsFlipped] = useState(false);
+
+            // 课程数据：生词
+            const vocabulary = [
+                { 
+                id: 1, char: '喂', pinyin: 'wèi', type: '叹词', 
+                uzbek: 'allo (telefonda)', 
+                russian: 'алло', 
+                english: 'hello (on phone)', 
+                icon: <Icons.Phone size={32} /> 
+                },
+                { 
+                id: 2, char: '也', pinyin: 'yě', type: '副词', 
+                uzbek: 'ham', 
+                russian: 'тоже / также', 
+                english: 'also / too', 
+                icon: <Icons.CheckCircle size={32} /> 
+                },
+                { 
+                id: 3, char: '学习', pinyin: 'xuéxí', type: '动词', 
+                uzbek: "o'qimoq, o'rganmoq", 
+                russian: 'учиться / изучать', 
+                english: 'to study / to learn', 
+                icon: <Icons.BookOpen size={32} /> 
+                },
+                { 
+                id: 4, char: '上午', pinyin: 'shàngwǔ', type: '名词', 
+                uzbek: 'ertalab', 
+                russian: 'утро (до полудня)', 
+                english: 'morning', 
+                icon: <div className="font-bold text-2xl flex items-center justify-center w-full h-full">AM</div> 
+                },
+                { 
+                id: 5, char: '睡觉', pinyin: 'shuì jiào', type: '动词', 
+                uzbek: 'uxlamoq', 
+                russian: 'спать', 
+                english: 'to sleep', 
+                icon: <Icons.Bed size={32} /> 
+                },
+                { 
+                id: 6, char: '电视', pinyin: 'diànshì', type: '名词', 
+                uzbek: 'televizor', 
+                russian: 'телевизор', 
+                english: 'TV', 
+                icon: <Icons.Tv size={32} /> 
+                },
+                { 
+                id: 7, char: '喜欢', pinyin: 'xǐhuan', type: '动词', 
+                uzbek: 'yaxshi ko\'rmoq', 
+                russian: 'нравиться / любить', 
+                english: 'to like', 
+                icon: <div className="text-[#D84315] text-2xl flex items-center justify-center w-full h-full">♥</div> 
+                },
+                { 
+                id: 8, char: '给', pinyin: 'gěi', type: '介词', 
+                uzbek: '-ga (kimgadir)', 
+                russian: 'давать / кому-то (предлог)', 
+                english: 'to give / to / for', 
+                icon: <Icons.ChevronRight size={32} /> 
+                },
+                { 
+                id: 9, char: '打电话', pinyin: 'dǎ diànhuà', type: '动词', 
+                uzbek: "qo'ng'iroq qilmoq", 
+                russian: 'звонить по телефону', 
+                english: 'to make a phone call', 
+                icon: <Icons.Phone size={32} /> 
+                },
+                { 
+                id: 10, char: '吧', pinyin: 'ba', type: '助词', 
+                uzbek: '...a (taklif, maslahat)', 
+                russian: '(частица для предложения/совета)', 
+                english: '(particle for suggestion)', 
+                icon: <Icons.MessageCircle size={32} /> 
+                },
+            ];
+
+            // 课程数据：课文
+            const texts = [
+                {
+                id: 1,
+                title: "打电话 (Telefondagi suhbat)",
+                dialogue: [
+                    { 
+                    speaker: "A", chinese: "喂，你在做什么呢？", pinyin: "Wèi, nǐ zài zuò shénme ne?", 
+                    uzbek: "Allo, nima qilyapsan?",
+                    russian: "Алло, что ты делаешь?",
+                    english: "Hello, what are you doing?"
+                    },
+                    { 
+                    speaker: "B", chinese: "我在看书呢。", pinyin: "Wǒ zài kàn shū ne.", 
+                    uzbek: "Kitob o'qiyapman.",
+                    russian: "Я читаю книгу.",
+                    english: "I am reading a book."
+                    },
+                    { 
+                    speaker: "A", chinese: "大卫也在看书吗？", pinyin: "Dàwèi yě zài kàn shū ma?", 
+                    uzbek: "Dovud ham kitob o'qiyaptimi?",
+                    russian: "Дэвид тоже читает книгу?",
+                    english: "Is David reading a book too?"
+                    },
+                    { 
+                    speaker: "B", chinese: "他没看书，他在学做中国菜呢。", pinyin: "Tā méi kàn shū, tā zài xué zuò Zhōngguó cài ne.", 
+                    uzbek: "U kitob o'qimayapti, u xitoy taomlarini tayyorlashni o'rganmoqda.",
+                    russian: "Он не читает, он учится готовить китайскую еду.",
+                    english: "He is not reading, he is learning to cook Chinese food."
+                    },
+                ]
+                },
+                {
+                id: 2,
+                title: "在咖啡馆儿 (Qahvaxonada)",
+                dialogue: [
+                    { 
+                    speaker: "A", chinese: "昨天上午你在做什么呢？", pinyin: "Zuótiān shàngwǔ nǐ zài zuò shénme ne?", 
+                    uzbek: "Kecha ertalab nima qilayotgan eding?",
+                    russian: "Что ты делал вчера утром?",
+                    english: "What were you doing yesterday morning?"
+                    },
+                    { 
+                    speaker: "B", chinese: "我在睡觉呢。你呢？", pinyin: "Wǒ zài shuìjiào ne. Nǐ ne?", 
+                    uzbek: "Uxlayotgan edim. Sen-chi?",
+                    russian: "Я спал. А ты?",
+                    english: "I was sleeping. And you?"
+                    },
+                    { 
+                    speaker: "A", chinese: "我在家看电视呢。你喜欢看电视吗？", pinyin: "Wǒ zài jiā kàn diànshì ne. Nǐ xǐhuan kàn diànshì ma?", 
+                    uzbek: "Men uyda televizor ko'rayotgan edim. Sen ham televizor ko'rishni yoqtirasanmi?",
+                    russian: "Я дома смотрел телевизор. Тебе нравится смотреть телевизор?",
+                    english: "I was watching TV at home. Do you like watching TV?"
+                    },
+                    { 
+                    speaker: "B", chinese: "我不喜欢看电视，我喜欢看电影。", pinyin: "Wǒ bù xǐhuan kàn diànshì, wǒ xǐhuan kàn diànyǐng.", 
+                    uzbek: "Men televizor ko'rishni yoqtirmayman, men kino ko'rishni yoqtiraman.",
+                    russian: "Я не люблю смотреть телевизор, я люблю смотреть фильмы.",
+                    english: "I don't like watching TV, I like watching movies."
+                    },
+                ]
+                },
+                {
+                id: 3,
+                title: "在学校办公室 (O'qish idorasida)",
+                dialogue: [
+                    { 
+                    speaker: "A", chinese: "82304155，这是李老师的电话吗？", pinyin: "Bā èr sān líng sì yāo wǔ wǔ, zhè shì Lǐ lǎoshī de diànhuà ma?", 
+                    uzbek: "82304155 ustoz Lining telefonimi?",
+                    russian: "82304155, это телефон учителя Ли?",
+                    english: "82304155, is this Teacher Li's phone number?"
+                    },
+                    { 
+                    speaker: "B", chinese: "不是。她的电话是 82304156。", pinyin: "Bú shì. Tā de diànhuà shì bā èr sān líng sì yāo wǔ liù.", 
+                    uzbek: "Yo'q. Uning telefoni 82304156.",
+                    russian: "Нет. Ее телефон 82304156.",
+                    english: "No. Her phone number is 82304156."
+                    },
+                    { 
+                    speaker: "A", chinese: "好，我现在给她打电话。", pinyin: "Hǎo, wǒ xiànzài gěi tā dǎ diànhuà.", 
+                    uzbek: "Yaxshi, hozir unga telefon qilaman.",
+                    russian: "Хорошо, я сейчас ей позвоню.",
+                    english: "Okay, I'll call her now."
+                    },
+                    { 
+                    speaker: "B", chinese: "她在工作呢，你下午打吧。", pinyin: "Tā zài gōngzuò ne, nǐ xiàwǔ dǎ ba.", 
+                    uzbek: "U hozir ishlayapti, tushdan keyin telefon qila qol.",
+                    russian: "Она сейчас работает, позвони днем.",
+                    english: "She is working now, call her in the afternoon."
+                    },
+                ]
+                }
+            ];
+
+            // 课程数据：语法
+            const grammarPoints = [
+                {
+                title: "在……呢 (Harakatning davomiyligi)",
+                explanation: {
+                    uzbek: "Fe'ldan oldin “在” ravishi yoki gap oxirida “呢” yordamchisi kelsa, harakat davom etayotganligini bildiradi.",
+                    russian: "Конструкция для выражения длительного действия. '在' ставится перед глаголом, а '呢' - в конце предложения.",
+                    english: "Structure to indicate continuous action. '在' is placed before the verb, and '呢' at the end of the sentence."
+                },
+                examples: [
+                    { cn: "我在睡觉呢。", uz: "Men uxlayapman.", ru: "Я сплю.", en: "I am sleeping." },
+                    { cn: "他在学做中国菜呢。", uz: "U Xitoy taomlarini pishirishni o'rganyapti.", ru: "Он учится готовить китайскую еду.", en: "He is learning to cook Chinese food." }
+                ],
+                negative: "否定形式 (Inkor shakli / Отрицание / Negative)",
+                negExplanation: {
+                    uzbek: "没(在) + fe'l/fe'l birikmasi shakli inkorni bildiradi va gap oxirida “呢”ni ishlatib bo'lmaydi.",
+                    russian: "Для отрицания используется 没(在) + глагол. В конце предложения '呢' не используется.",
+                    english: "For negation, use 没(在) + verb. '呢' cannot be used at the end."
+                },
+                negExample: { cn: "他没在看书。", uz: "U kitob o'qimayapti.", ru: "Он не читает книгу.", en: "He is not reading." }
+                },
+                {
+                title: "电话号码的读法 (Telefon raqamlarini ifodalash)",
+                explanation: {
+                    uzbek: "Telefon raqamlari umumiy raqamlardan farqli tarzda o'qiladi. Ular raqamma-raqam o'qiladi. Telefon raqamlaridagi \"1\" raqami \"yāo\" deb o'qiladi.",
+                    russian: "Номера телефонов читаются по одной цифре. Цифра '1' читается как 'yāo'.",
+                    english: "Phone numbers are read digit by digit. The digit '1' is read as 'yāo'."
+                },
+                examples: [
+                    { cn: "138... -> yāo sān bā...", uz: "", ru: "", en: "" },
+                    { cn: "82304156 -> bā èr sān líng sì yāo wǔ liù", uz: "", ru: "", en: "" }
+                ]
+                },
+                {
+                title: "语气助词“吧” (“ba” ko'makchisi)",
+                explanation: {
+                    uzbek: "Buyruq gap oxirida “吧” yordamchi so'zi qo'llanganda yumshoq ohangda qilingan taklif yoki buyruqni bildiradi.",
+                    russian: "Частица '吧' в конце предложения используется для выражения предложения, совета или смягчения тона.",
+                    english: "The particle '吧' at the end of a sentence indicates a suggestion, command, or creates a softer tone."
+                },
+                examples: [
+                    { cn: "你下午打吧。", uz: "Tushdan keyin telefon qila qol.", ru: "Позвони после обеда.", en: "Call in the afternoon." },
+                    { cn: "请坐吧。", uz: "O'tira qoling.", ru: "Садитесь, пожалуйста.", en: "Please sit down." }
+                ]
+                }
+            ];
+
+            const nextCard = () => {
+                setIsFlipped(false);
+                setTimeout(() => setCurrentCard((prev) => (prev + 1) % vocabulary.length), 150);
+            };
+
+            const prevCard = () => {
+                setIsFlipped(false);
+                setTimeout(() => setCurrentCard((prev) => (prev - 1 + vocabulary.length) % vocabulary.length), 150);
+            };
+
+            const renderFlashcards = () => {
+                const card = vocabulary[currentCard];
+                return (
+                <div className="flex flex-col items-center justify-center py-8">
+                    <div 
+                    onClick={() => setIsFlipped(!isFlipped)}
+                    className="w-full max-w-md aspect-[4/5] sm:aspect-[4/3] relative cursor-pointer group perspective-1000"
+                    >
+                    <div 
+                        className={`w-full h-full transition-all duration-300 transform-style-3d ${isFlipped ? 'rotate-y-180' : ''}`}
+                    >
+                        
+                        {/* Front of Card */}
+                        <div 
+                            className="absolute inset-0 bg-white rounded-3xl shadow-xl border-2 border-[#E7D7C1] flex flex-col items-center justify-center p-8 hover:border-[#D4A373] transition-colors backface-hidden"
+                        >
+                            <div className="text-[#D4A373] mb-8 transform scale-150 p-4 bg-[#FAF3E0] rounded-full">
+                                {card.icon}
+                            </div>
+                            <div className="text-7xl md:text-8xl font-bold text-[#5D4037] mb-4">{card.char}</div>
+                            <div className="absolute bottom-8 text-[#A1887F] text-sm font-medium animate-pulse flex items-center space-x-1">
+                                <Icons.RotateCcw size={14} />
+                                <span>Bosing va aylantiring (Click to flip)</span>
+                            </div>
+                            <div className="absolute top-6 right-6 text-[#D7CCC8] font-bold text-xl opacity-80">
+                                {currentCard + 1}
+                            </div>
+                        </div>
+
+                        {/* Back of Card */}
+                        <div 
+                            className="absolute inset-0 bg-[#D4A373] rounded-3xl shadow-xl flex flex-col items-center justify-center p-8 text-white backface-hidden rotate-y-180"
+                        >
+                            <div className="text-4xl md:text-5xl font-bold mb-3">{card.pinyin}</div>
+                            <div className="w-16 h-1 bg-white/40 rounded-full mb-4"></div>
+                            <div className="text-xl font-medium opacity-90">{card.type}</div>
+                            
+                            <div className="flex flex-col items-center gap-2 mt-4 text-center">
+                                <div className="text-2xl font-bold">{card.uzbek}</div>
+                                <div className="text-sm opacity-80 border-t border-white/30 pt-1 w-full">{card.russian}</div>
+                                <div className="text-sm opacity-80">{card.english}</div>
+                            </div>
+
+                            <div className="absolute bottom-8 text-[#FAEFE3] text-sm font-medium flex items-center space-x-1">
+                            <Icons.RotateCcw size={14} />
+                            <span>Orqaga qaytish (Click to flip back)</span>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+
+                    {/* Controls */}
+                    <div className="flex items-center space-x-8 mt-10">
+                    <button 
+                        onClick={prevCard}
+                        className="p-4 rounded-full bg-white shadow-md hover:bg-[#FAF3E0] text-[#8D6E63] hover:text-[#D4A373] transition-all active:scale-95 border border-[#E7D7C1]"
+                    >
+                        <Icons.ArrowLeft size={28} />
+                    </button>
+                    <div className="font-bold text-[#8D6E63] text-lg tracking-widest">
+                        {currentCard + 1} / {vocabulary.length}
+                    </div>
+                    <button 
+                        onClick={nextCard}
+                        className="p-4 rounded-full bg-[#D4A373] shadow-md hover:bg-[#C58F5E] text-white transition-all active:scale-95 shadow-[#E7D7C1]"
+                    >
+                        <Icons.ArrowRight size={28} />
+                    </button>
+                    </div>
+                    <p className="mt-6 text-[#A1887F] text-sm">生词卡片 (Yangi so'zlar kartochkalari)</p>
+                </div>
+                );
+            };
+
+            const renderVocabularyList = () => (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {vocabulary.map((word) => (
+                    <div key={word.id} className="bg-white p-6 rounded-xl shadow-sm border border-[#E7D7C1] flex items-center hover:shadow-md transition-shadow hover:border-[#D4A373]">
+                    <div className="w-12 h-12 bg-[#FAF3E0] rounded-full flex items-center justify-center text-[#D4A373] mr-4 shrink-0 overflow-hidden">
+                        {React.cloneElement(word.icon, { size: 20 })}
+                    </div>
+                    <div className="flex-1">
+                        <div className="text-2xl font-bold text-[#5D4037]">{word.char}</div>
+                        <div className="text-sm text-[#8D6E63] font-medium">{word.pinyin}</div>
+                        <div className="text-[#A1887F] text-sm mt-1 border-t border-[#F5EBE0] pt-1">
+                            <div className="font-medium text-[#6D4C41]">{word.uzbek}</div>
+                            <div className="text-xs text-[#A1887F]">{word.russian}</div>
+                            <div className="text-xs text-[#BCAAA4]">{word.english}</div>
+                        </div>
+                    </div>
+                    </div>
+                ))}
+                </div>
+            );
+
+            const renderTexts = () => (
+                <div className="space-y-8">
+                <div className="flex justify-end mb-4">
+                    <button 
+                    onClick={() => setShowTranslation(!showTranslation)}
+                    className="flex items-center space-x-2 bg-[#FAF3E0] text-[#8D6E63] px-4 py-2 rounded-lg hover:bg-[#F0E5D0] transition-colors border border-[#E7D7C1]"
+                    >
+                    <Icons.Globe size={16} />
+                    <span>{showTranslation ? 'Hide Translations' : 'Show Translations (Uz/Ru/En)'}</span>
+                    </button>
+                </div>
+                {texts.map((text) => (
+                    <div key={text.id} className="bg-white rounded-xl shadow-sm border border-[#E7D7C1] overflow-hidden">
+                    <div className="bg-[#FAF8F5] px-6 py-4 border-b border-[#E7D7C1] flex justify-between items-center">
+                        <h3 className="font-bold text-lg text-[#5D4037]">{text.id}. {text.title}</h3>
+                        <Icons.PlayCircle className="text-[#D4A373] cursor-pointer hover:text-[#C58F5E]" />
+                    </div>
+                    <div className="p-6 space-y-6">
+                        {text.dialogue.map((line, idx) => (
+                        <div key={idx} className={`flex ${line.speaker === 'A' ? 'justify-start' : 'justify-end'}`}>
+                            <div className={`max-w-[85%] ${line.speaker === 'A' ? 'bg-[#FAF3E0] rounded-tl-none text-[#5D4037]' : 'bg-[#E7D7C1] bg-opacity-40 rounded-tr-none text-[#5D4037]'} p-4 rounded-2xl`}>
+                            <div className="text-xs font-bold text-[#A1887F] mb-1">{line.speaker}</div>
+                            <div className="text-lg font-medium">{line.chinese}</div>
+                            <div className="text-sm text-[#8D6E63] mt-1 mb-2">{line.pinyin}</div>
+                            {showTranslation && (
+                                <div className="text-sm mt-2 pt-2 border-t border-[#D7CCC8]/50 space-y-1">
+                                <div className="text-[#D4A373] font-medium">🇺🇿 {line.uzbek}</div>
+                                <div className="text-[#8D6E63]">🇷🇺 {line.russian}</div>
+                                <div className="text-[#A1887F]">🇬🇧 {line.english}</div>
+                                </div>
+                            )}
+                            </div>
+                        </div>
+                        ))}
+                    </div>
+                    </div>
+                ))}
+                </div>
+            );
+
+            const renderGrammar = () => (
+                <div className="space-y-6">
+                {grammarPoints.map((point, idx) => (
+                    <div key={idx} className="bg-white p-6 rounded-xl shadow-sm border-l-4 border-[#D4A373]">
+                    <h3 className="text-xl font-bold text-[#5D4037] mb-4">{point.title}</h3>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 text-sm">
+                        <div className="bg-[#FAF8F5] p-3 rounded border border-[#F0E5D0]">
+                            <div className="font-bold text-[#D4A373] mb-1">O'zbekcha</div>
+                            <p className="text-[#6D4C41]">{point.explanation.uzbek}</p>
+                        </div>
+                        <div className="bg-[#FAF8F5] p-3 rounded border border-[#F0E5D0]">
+                            <div className="font-bold text-[#8D6E63] mb-1">Русский</div>
+                            <p className="text-[#6D4C41]">{point.explanation.russian}</p>
+                        </div>
+                        <div className="bg-[#FAF8F5] p-3 rounded border border-[#F0E5D0]">
+                            <div className="font-bold text-[#A1887F] mb-1">English</div>
+                            <p className="text-[#6D4C41]">{point.explanation.english}</p>
+                        </div>
+                    </div>
+                    
+                    <div className="bg-[#FAF3E0] bg-opacity-50 p-4 rounded-lg space-y-4">
+                        <div className="text-xs font-bold text-[#A1887F] uppercase tracking-wide">Examples / Misollar</div>
+                        {point.examples.map((ex, i) => (
+                        <div key={i} className="space-y-1 border-b border-[#E7D7C1] pb-3 last:border-0 last:pb-0">
+                            <span className="text-[#5D4037] font-medium block text-lg">{ex.cn}</span>
+                            {ex.uz && <div className="text-[#8D6E63] text-sm">🇺🇿 {ex.uz}</div>}
+                            {ex.ru && <div className="text-[#A1887F] text-sm">🇷🇺 {ex.ru}</div>}
+                            {ex.en && <div className="text-[#BCAAA4] text-sm">🇬🇧 {ex.en}</div>}
+                        </div>
+                        ))}
+                    </div>
+
+                    {point.negative && (
+                        <div className="mt-4 bg-[#FFEBEE] p-4 rounded-lg border border-[#FFCCBC]">
+                        <div className="font-bold text-[#BF360C] text-sm mb-2">{point.negative}</div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs mb-3 text-[#D84315]">
+                            <div>{point.negExplanation.uzbek}</div>
+                            <div>{point.negExplanation.russian}</div>
+                            <div>{point.negExplanation.english}</div>
+                        </div>
+                        <div className="text-[#5D4037] font-medium">{point.negExample.cn}</div>
+                        <div className="text-[#8D6E63] text-sm italic mt-1 space-y-0.5">
+                            <div>{point.negExample.uz}</div>
+                            <div>{point.negExample.ru}</div>
+                            <div>{point.negExample.en}</div>
+                        </div>
+                        </div>
+                    )}
+                    </div>
+                ))}
+                </div>
+            );
+
+            const renderPractice = () => (
+                <div className="bg-white p-8 rounded-xl shadow-sm text-center border border-[#E7D7C1]">
+                <h3 className="text-2xl font-bold text-[#5D4037] mb-6">Mashqlar (Exercises)</h3>
+                
+                <div className="space-y-8 max-w-lg mx-auto">
+                    <div className="bg-[#FAF8F5] p-6 rounded-lg border border-[#F0E5D0]">
+                    <p className="text-lg font-medium mb-4 text-[#6D4C41]">Quyidagi telefon raqamini o'qing:</p>
+                    <div className="text-3xl font-bold text-[#D4A373] tracking-wider mb-2">138 5189 7623</div>
+                    <p className="text-[#A1887F] text-sm">Eslatma: '1' raqami qanday o'qiladi?</p>
+                    <div className="mt-4 p-3 bg-white border border-[#E7D7C1] rounded text-[#8D6E63] font-medium hidden group-hover:block cursor-help hover:block">
+                        yāo sān bā wǔ yāo bā jiǔ qī liù èr sān
+                    </div>
+                    <div className="mt-2 text-xs text-[#BCAAA4]">(Sichqonchani olib boring / Hover to reveal)</div>
+                    </div>
+
+                    <div className="bg-[#FAF8F5] p-6 rounded-lg border border-[#F0E5D0]">
+                    <p className="text-lg font-medium mb-4 text-[#6D4C41]">Savolga javob bering:</p>
+                    <div className="text-xl text-[#5D4037] mb-4">大卫在做什么呢？ (Dàwèi zài zuò shénme ne?)</div>
+                    <div className="space-y-2 text-left">
+                        <label className="flex items-center space-x-3 p-3 bg-white rounded border border-[#E7D7C1] hover:bg-[#FAF3E0] cursor-pointer transition-colors">
+                        <input type="radio" name="q1" className="text-[#D4A373] focus:ring-[#D4A373]" />
+                        <span className="text-[#6D4C41]">他在看书呢。</span>
+                        </label>
+                        <label className="flex items-center space-x-3 p-3 bg-white rounded border border-[#E7D7C1] hover:bg-[#FAF3E0] cursor-pointer transition-colors">
+                        <input type="radio" name="q1" className="text-[#D4A373] focus:ring-[#D4A373]" />
+                        <span className="text-[#6D4C41]">他在学做中国菜呢。</span>
+                        </label>
+                        <label className="flex items-center space-x-3 p-3 bg-white rounded border border-[#E7D7C1] hover:bg-[#FAF3E0] cursor-pointer transition-colors">
+                        <input type="radio" name="q1" className="text-[#D4A373] focus:ring-[#D4A373]" />
+                        <span className="text-[#6D4C41]">他在睡觉呢。</span>
+                        </label>
+                    </div>
+                    </div>
+                </div>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen font-sans text-[#5D4037]">
+                {/* Header */}
+                <header className="bg-[#D4A373] text-white shadow-lg sticky top-0 z-50">
+                    <div className="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+                    <div>
+                        <div className="text-[#F0E5D0] text-sm font-bold uppercase tracking-wider mb-1">
+                        Dilfuza Kāng lǎo shī bilan xitoy tilini o'rganmiz
+                        </div>
+                        <h1 className="text-xl md:text-2xl font-bold leading-tight">
+                        他在学做中国菜呢 <span className="block md:inline md:text-lg font-normal opacity-90">(U hozir Xitoy taomlarini tayyorlashni o'rganmoqda)</span>
+                        </h1>
+                    </div>
+                    
+                    {/* Mobile Menu Button */}
+                    <button className="md:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+                        {mobileMenuOpen ? <Icons.X /> : <Icons.Menu />}
+                    </button>
+
+                    {/* Desktop Nav */}
+                    <nav className="hidden md:flex space-x-1">
+                        {['vocab', 'texts', 'grammar', 'practice'].map((tab) => (
+                        <button
+                            key={tab}
+                            onClick={() => {
+                            setActiveTab(tab);
+                            // Reset modes when switching tabs
+                            if (tab === 'vocab') setVocabMode('list'); 
+                            }}
+                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                            activeTab === tab 
+                                ? 'bg-[#FDFCF8] text-[#D4A373] shadow-sm' 
+                                : 'text-[#F0E5D0] hover:bg-[#C58F5E]'
+                            }`}
+                        >
+                            {tab === 'vocab' && "Yangi so'zlar"}
+                            {tab === 'texts' && "Matn"}
+                            {tab === 'grammar' && "Grammatika"}
+                            {tab === 'practice' && "Mashqlar"}
+                        </button>
+                        ))}
+                    </nav>
+                    </div>
+
+                    {/* Mobile Nav Dropdown */}
+                    {mobileMenuOpen && (
+                    <div className="md:hidden bg-[#C58F5E] px-4 py-2 space-y-2">
+                        {['vocab', 'texts', 'grammar', 'practice'].map((tab) => (
+                        <button
+                            key={tab}
+                            onClick={() => {
+                            setActiveTab(tab);
+                            setMobileMenuOpen(false);
+                            }}
+                            className={`block w-full text-left px-4 py-2 rounded-lg text-sm font-medium ${
+                            activeTab === tab ? 'bg-[#FDFCF8] text-[#D4A373]' : 'text-[#F0E5D0]'
+                            }`}
+                        >
+                            {tab === 'vocab' && "Yangi so'zlar"}
+                            {tab === 'texts' && "Matn"}
+                            {tab === 'grammar' && "Grammatika"}
+                            {tab === 'practice' && "Mashqlar"}
+                        </button>
+                        ))}
+                    </div>
+                    )}
+                </header>
+
+                {/* Main Content */}
+                <main className="max-w-5xl mx-auto px-4 py-8">
+                    
+                    {/* Title of Section & Toggle for Vocabulary */}
+                    <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center space-x-2 text-[#A1887F]">
+                        {activeTab === 'vocab' && <Icons.GraduationCap size={20} />}
+                        {activeTab === 'texts' && <Icons.BookOpen size={20} />}
+                        {activeTab === 'grammar' && <Icons.ChevronRight size={20} />}
+                        {activeTab === 'practice' && <Icons.CheckCircle size={20} />}
+                        <span className="font-bold uppercase text-sm tracking-wide">
+                        {activeTab === 'vocab' && "生词 (Vocabulary)"}
+                        {activeTab === 'texts' && "课文 (Dialogues)"}
+                        {activeTab === 'grammar' && "语法 (Grammar)"}
+                        {activeTab === 'practice' && "练习 (Practice)"}
+                        </span>
+                    </div>
+
+                    {/* View Toggle only for Vocab Tab */}
+                    {activeTab === 'vocab' && (
+                        <div className="flex bg-[#E7D7C1] p-1 rounded-lg self-start sm:self-auto">
+                        <button
+                            onClick={() => setVocabMode('list')}
+                            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${
+                            vocabMode === 'list' 
+                                ? 'bg-[#FDFCF8] text-[#8D6E63] shadow-sm' 
+                                : 'text-[#5D4037] hover:text-[#3E2723]'
+                            }`}
+                        >
+                            Ro'yxat (List)
+                        </button>
+                        <button
+                            onClick={() => setVocabMode('card')}
+                            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${
+                            vocabMode === 'card' 
+                                ? 'bg-[#FDFCF8] text-[#8D6E63] shadow-sm' 
+                                : 'text-[#5D4037] hover:text-[#3E2723]'
+                            }`}
+                        >
+                            Flesh-kartalar (Flashcards)
+                        </button>
+                        </div>
+                    )}
+                    </div>
+
+                    {activeTab === 'vocab' && (vocabMode === 'list' ? renderVocabularyList() : renderFlashcards())}
+                    {activeTab === 'texts' && renderTexts()}
+                    {activeTab === 'grammar' && renderGrammar()}
+                    {activeTab === 'practice' && renderPractice()}
+
+                </main>
+                
+                <footer className="bg-[#4E342E] text-[#BCAAA4] py-8 mt-12 text-center text-sm">
+                    <p>HSK 1 标准教程 (Standart Darsligi) - 第13课</p>
+                    <p className="mt-2">© 2026 Dilfuza Kāng lǎo shī (telegram@diffila)</p>
+                </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<HSKLesson />);
+    </script>
+</body>
+</html>
